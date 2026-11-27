@@ -12,51 +12,17 @@ st.set_page_config(
     layout="wide"
 )
 
+# =====================================
+# PERSONALIZAÇÃO CSS
+# =====================================
+
 st.markdown("""
 <style>
 
-    .stApp {
-        background-color: #0F172A;
-        color: #FFFFFF;
-    }
-
-    [data-testid="stHeader"] {
-        background-color: #0F172A;
-    }
-
-    [data-testid="stSidebar"] {
-        background-color: #1E293B;
-    }
-
+    /* Título principal */
     h1 {
         color: #00BFFF !important;
     }
-
-    h2, h3, p, label {
-        color: #FFFFFF !important;
-    }
-
-</style>
-""", unsafe_allow_html=True)
-
-
-st.markdown("""
-<style>
-
-    [data-testid="stMetricValue"] {
-        color: #38BDF8 !important;
-        font-weight: bold;
-    }
-
-    [data-testid="stMetricLabel"] {
-        color: #F8FAFC !important;
-    }
-
-</style>
-""", unsafe_allow_html=True)
-
-st.markdown("""
-<style>
 
     /* Fundo dos indicadores */
     [data-testid="stMetric"] {
@@ -74,13 +40,29 @@ st.markdown("""
 
     /* Títulos dos indicadores */
     [data-testid="stMetricLabel"] {
-        color: #F8FAFC !important;
-        font-size: 16px;
+        color: #FFFFFF !important;
     }
 
 </style>
 """, unsafe_allow_html=True)
-# Barra lateral
+
+# =====================================
+# PALETA DE CORES DOS GRÁFICOS
+# =====================================
+
+cores = [
+    "#0068C9",
+    "#FF4B4B",
+    "#29B09D",
+    "#FACA2B",
+    "#803DF5",
+    "#FF8700"
+]
+
+# =====================================
+# BARRA LATERAL
+# =====================================
+
 st.sidebar.title("UNISENAI")
 
 st.sidebar.subheader("Pós-graduação")
@@ -94,6 +76,7 @@ st.sidebar.subheader("Disciplina")
 st.sidebar.write("Python para Data Science")
 
 st.sidebar.write("Professor: Daniel Vieira")
+
 st.sidebar.write("Data: 28/11/2026")
 
 st.sidebar.divider()
@@ -108,7 +91,10 @@ st.sidebar.markdown("""
 - Scikit-learn
 """)
 
-# Área principal
+# =====================================
+# ÁREA PRINCIPAL
+# =====================================
+
 st.title("S&M Business Analytics")
 
 st.subheader("Dashboard de análise de vendas industriais")
@@ -118,12 +104,6 @@ Esta aplicação tem como objetivo realizar a análise de dados
 de vendas industriais, utilizando técnicas de visualização
 de dados e aprendizado de máquina com o algoritmo K-Means.
 """)
-
-
-# Área principal
-#st.title("S&M Business Analytics")
-
-#st.subheader("Dashboard de análise de vendas industriais")
 
 # =====================================
 # CONFIGURAÇÕES NA BARRA LATERAL
@@ -198,10 +178,21 @@ if arquivo is not None:
         y="unidades_vendidas",
         color="produto",
         text_auto=True,
+        color_discrete_sequence=cores,
+        template="plotly_white",
         title=f"Quantidade vendida por produto - {mes}"
     )
 
-    # Gráfico de setores
+    fig_barras.update_layout(
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font_color="#31333F"
+    )
+
+    # =====================================
+    # GRÁFICO DE SETORES
+    # =====================================
+
     faturamento = df_mes.groupby(
         "produto", as_index=False
     )["faturamento_rs"].sum()
@@ -210,6 +201,9 @@ if arquivo is not None:
         faturamento,
         names="produto",
         values="faturamento_rs",
+        color="produto",
+        color_discrete_sequence=cores,
+        template="plotly_white",
         title=f"Participação no faturamento - {mes}"
     )
 
@@ -217,11 +211,24 @@ if arquivo is not None:
         textinfo="label+percent"
     )
 
+    fig_setor.update_layout(
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font_color="#31333F"
+    )
+
     # Exibir gráficos lado a lado
     col1, col2 = st.columns(2)
 
-    col1.plotly_chart(fig_barras)
-    col2.plotly_chart(fig_setor)
+    col1.plotly_chart(
+        fig_barras,
+        theme=None
+    )
+
+    col2.plotly_chart(
+        fig_setor,
+        theme=None
+    )
 
     # =====================================
     # MACHINE LEARNING - K-MEANS
@@ -268,6 +275,8 @@ if arquivo is not None:
         x="clusters",
         y="inercia",
         markers=True,
+        color_discrete_sequence=cores,
+        template="plotly_white",
         title="Método do cotovelo",
         labels={
             "clusters": "Número de clusters",
@@ -285,6 +294,12 @@ if arquivo is not None:
 
     fig_cotovelo.update_xaxes(dtick=1)
 
+    fig_cotovelo.update_layout(
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font_color="#31333F"
+    )
+
     # =====================================
     # TREINAR O MODELO K-MEANS
     # =====================================
@@ -297,23 +312,42 @@ if arquivo is not None:
 
     # Identificar os clusters
     df["cluster"] = modelo.fit_predict(X_normalizado)
+
     df["cluster"] = df["cluster"].astype(str)
 
-    # Gráfico de dispersão
+    # =====================================
+    # GRÁFICO DE DISPERSÃO
+    # =====================================
+
     fig = px.scatter(
         df,
         x="unidades_vendidas",
         y="faturamento_rs",
         color="cluster",
         hover_data=["produto", "mes"],
+        color_discrete_sequence=cores,
+        template="plotly_white",
         title=f"Agrupamento de vendas - K = {k}"
+    )
+
+    fig.update_layout(
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font_color="#31333F"
     )
 
     # Exibir gráficos lado a lado
     col3, col4 = st.columns(2)
 
-    col3.plotly_chart(fig_cotovelo)
-    col4.plotly_chart(fig)
+    col3.plotly_chart(
+        fig_cotovelo,
+        theme=None
+    )
+
+    col4.plotly_chart(
+        fig,
+        theme=None
+    )
 
     # =====================================
     # EXIBIR BASE DE DADOS
@@ -331,7 +365,10 @@ else:
 
     st.info("Selecione uma base de vendas na barra lateral.")
 
-# Rodapé
+# =====================================
+# RODAPÉ
+# =====================================
+
 st.divider()
 
 st.caption(
